@@ -55,7 +55,3 @@ const pbr = createProceduralThreeMaterial(baked, { uvRepeat: 2 });
    npm run registry:build
    ```
 3. Commit both the new recipe file and the updated `registry/catalog.json`.
-
-## License
-
-MIT
