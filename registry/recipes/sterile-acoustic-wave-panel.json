@@ -1,0 +1,21 @@
+{
+  "id": "sterile-acoustic-wave-panel",
+  "name": "Sterile Acoustic Wave Panel",
+  "description": "Cleanroom white-mint acoustic panel with anodized brushed aluminum frame, sculpted wave ribs, fine acoustic micro-perforations, and recessed teal LED accent.",
+  "category": "architectural-clean",
+  "tags": ["architectural", "stylized"],
+  "defaultMetalness": 0.15,
+  "normalStrength": 2.3,
+  "displacementScale": 0.034,
+  "knobs": {
+    "gridScale": { "type": "range", "label": "Panel Grid", "min": 1, "max": 3, "step": 1, "default": 1 },
+    "panelColor": { "type": "color", "label": "White-Mint Panel", "default": "#E6F4F0" },
+    "frameColor": { "type": "color", "label": "Anodized Aluminum", "default": "#B5C0C9" },
+    "ledColor": { "type": "color", "label": "Teal LED", "default": "#12DFC8" },
+    "ribCount": { "type": "range", "label": "Wave Ribs", "min": 4, "max": 14, "step": 1, "default": 8 },
+    "waveBend": { "type": "range", "label": "Wave Flow", "min": 0, "max": 2.5, "step": 0.1, "default": 1.1 },
+    "ledIntensity": { "type": "range", "label": "LED Glow", "min": 0, "max": 1, "step": 0.02, "default": 0.85 },
+    "seed": { "type": "seed", "label": "Seed", "default": 24 }
+  },
+  "glslBody": "float cells = floor(u_gridScale + 0.5);\nvec2 guv = fract(uv * cells) - 0.5;\nfloat dOuter = sdChamferBox(guv, vec2(0.472, 0.472), 0.055);\nfloat outerMask = 1.0 - smoothstep(-0.006, 0.006, dOuter);\nfloat outerBevel = bevelFromSdf(dOuter, 0.032);\nfloat dInner = sdRoundedBox(guv - vec2(0.0, -0.02), vec2(0.39, 0.37), 0.035);\nfloat innerMask = 1.0 - smoothstep(-0.006, 0.006, dInner);\nfloat innerBevel = bevelFromSdf(dInner, 0.03);\nfloat frameMask = outerMask * (1.0 - innerMask);\nfloat ribs = floor(u_ribCount + 0.5);\nfloat wavePhase = (guv.x + 0.5) * TAU * ribs + sin((guv.y + 0.5) * TAU * 1.0) * u_waveBend;\nfloat ribWave = sin(wavePhase) * 0.5 + 0.5;\nfloat smoothRib = smoothstep(0.08, 0.92, ribWave);\nvec2 perfUv = fract((guv + 0.5) * 36.0) - 0.5;\nfloat dPerf = length(perfUv) - 0.24;\nfloat perfHole = (1.0 - smoothstep(-0.08, 0.08, dPerf)) * innerMask * innerBevel;\nfloat dLed = sdSegment(guv, vec2(-0.22, 0.41), vec2(0.22, 0.41)) - 0.011;\nfloat ledMask = 1.0 - smoothstep(-0.004, 0.005, dLed);\nfloat ledChannel = 1.0 - smoothstep(-0.005, 0.007, dLed - 0.01);\nfloat aluBrush = periodicBrushed(uv, 32.0 * cells, 10.0, u_seed + 9.0);\nfloat microMatte = periodicNoise(uv, vec2(48.0, 48.0) * cells, u_seed + 31.0);\nvec3 seamDark = vec3(0.14, 0.17, 0.20);\nvec3 alu = u_frameColor * mix(0.88, 1.08, aluBrush);\nvec3 acoustic = u_panelColor * mix(0.95, 1.03, smoothRib) * mix(0.97, 1.02, microMatte);\nvec3 perfDark = u_panelColor * 0.36;\nvec3 col = mix(seamDark, alu, outerMask);\ncol = mix(col, mix(acoustic, perfDark, perfHole * 0.85), innerMask);\ncol = mix(col, seamDark * 0.8, ledChannel * (1.0 - ledMask));\ncol = mix(col, mix(u_ledColor, vec3(0.9, 1.0, 0.98), 0.35), ledMask);\nalbedo = col;\nfloat h = 0.10 + outerMask * (0.58 + outerBevel * 0.22);\nh += (aluBrush - 0.5) * 0.012 * frameMask;\nfloat waveH = 0.34 + innerBevel * (0.14 + smoothRib * 0.34);\nwaveH -= perfHole * 0.18;\nh = mix(h, waveH, innerMask);\nh = mix(h, 0.52, ledChannel * (1.0 - ledMask));\nh = mix(h, 0.64, ledMask);\nheight = h;\nfloat r = mix(0.65, 0.28 + (0.5 - aluBrush) * 0.08, outerMask);\nr = mix(r, 0.56 + (microMatte - 0.5) * 0.06 + perfHole * 0.32, innerMask);\nr = mix(r, 0.10, ledMask);\nroughness = r;\nfloat occ = mix(0.32, 0.82 + outerBevel * 0.18, outerMask);\nfloat panelAo = (0.72 + innerBevel * 0.28) * mix(0.86, 1.0, smoothRib) * (1.0 - perfHole * 0.55);\nocc = mix(occ, panelAo, innerMask);\nocc = mix(occ, 0.55, ledChannel * (1.0 - ledMask));\nocc = mix(occ, 1.0, ledMask);\nao = occ;\nfloat met = mix(0.45, 0.90, outerMask);\nmet = mix(met, 0.04, innerMask);\nmet = mix(met, 0.0, ledMask);\nmetalness = met;\nemissive = u_ledColor * ledMask * u_ledIntensity;"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "scifi-chamfered-hull-v2",
+  "name": "Sci-Fi Chamfered Hull",
+  "description": "Chamfered composite armor panels with anisotropic brushed metal, recessed louver vents, metallic edge wear, rivets, and glowing LED status strips.",
+  "category": "scifi-hardsurface",
+  "tags": ["architectural", "metal"],
+  "defaultMetalness": 0.2,
+  "normalStrength": 2.4,
+  "displacementScale": 0.036,
+  "knobs": {
+    "gridScale": { "type": "range", "label": "Panel Grid", "min": 1, "max": 4, "step": 1, "default": 2 },
+    "panelColor": { "type": "color", "label": "Armor Paint", "default": "#D8DEE6" },
+    "accentColor": { "type": "color", "label": "Frame / Vent", "default": "#2A303B" },
+    "glowColor": { "type": "color", "label": "LED Emissive", "default": "#38E8FF" },
+    "wearAmount": { "type": "range", "label": "Metallic Edge Wear", "min": 0, "max": 1, "step": 0.02, "default": 0.45 },
+    "glowIntensity": { "type": "range", "label": "LED Intensity", "min": 0, "max": 1, "step": 0.02, "default": 0.92 },
+    "roughness": { "type": "range", "label": "Paint Roughness", "min": 0.15, "max": 0.9, "step": 0.02, "default": 0.42 },
+    "seed": { "type": "seed", "label": "Seed", "default": 42 }
+  },
+  "glslBody": "float cells = floor(u_gridScale + 0.5);\nvec2 guv = fract(uv * cells) - 0.5;\nvec2 cellId = floor(uv * cells);\nfloat cellRnd = hash12(cellId + u_seed * 1.73);\nfloat dPanel = sdChamferBox(guv, vec2(0.455, 0.455), 0.085);\nfloat panelMask = 1.0 - smoothstep(-0.008, 0.006, dPanel);\nfloat panelBevel = bevelFromSdf(dPanel, 0.055);\nfloat dInner = sdChamferBox(guv - vec2(0.0, 0.05), vec2(0.30, 0.21), 0.055);\nfloat innerGroove = 1.0 - smoothstep(0.0, 0.012, abs(dInner));\nfloat dVent = sdRoundedBox(guv - vec2(0.0, -0.285), vec2(0.28, 0.09), 0.022);\nfloat ventMask = 1.0 - smoothstep(-0.006, 0.006, dVent);\nfloat ventSlats = smoothstep(0.2, 0.8, sin((guv.y + 0.285) * TAU * 20.0) * 0.5 + 0.5);\nfloat dLed = sdSegment(guv, vec2(-0.14, 0.365), vec2(0.14, 0.365)) - 0.016;\nfloat ledMask = 1.0 - smoothstep(-0.004, 0.005, dLed);\nfloat ledHousing = 1.0 - smoothstep(-0.006, 0.008, dLed - 0.013);\nvec2 rPos = abs(guv) - vec2(0.36, 0.36);\nfloat dRivet = length(rPos) - 0.021;\nfloat rivetMask = 1.0 - smoothstep(-0.004, 0.004, dRivet);\nfloat rivetSocket = 1.0 - smoothstep(-0.004, 0.006, dRivet - 0.007);\nfloat brushed = periodicBrushed(uv, 24.0 * cells, 8.0, u_seed + 5.0);\nfloat grunge = periodicFbm(uv, vec2(8.0, 8.0) * cells, 4, 2.1, 0.5, u_seed + 19.0);\nfloat edgeWear = clamp((1.0 - panelBevel) * panelMask * smoothstep(0.32, 0.72, grunge) * u_wearAmount * 2.4, 0.0, 1.0);\nvec3 paint = u_panelColor * mix(0.9, 1.06, brushed) * mix(0.94, 1.05, cellRnd);\nvec3 bareSteel = vec3(0.76, 0.79, 0.84) * mix(0.82, 1.15, brushed);\nvec3 underFrame = u_accentColor * mix(0.65, 0.95, grunge);\nvec3 ventCol = mix(underFrame * 0.35, underFrame * 0.85, ventSlats);\nvec3 col = mix(underFrame, paint, panelMask);\ncol = mix(col, bareSteel, edgeWear);\ncol = mix(col, underFrame * 0.55, innerGroove * 0.75);\ncol = mix(col, ventCol, ventMask);\ncol = mix(col, underFrame * 0.4, ledHousing * (1.0 - ledMask));\ncol = mix(col, bareSteel * 0.85, rivetMask);\ncol = mix(col, u_glowColor, ledMask);\nalbedo = col;\nfloat h = 0.14 + panelMask * (0.42 + panelBevel * 0.34);\nh += (brushed - 0.5) * 0.025 * panelMask;\nh -= innerGroove * 0.12;\nh = mix(h, 0.18 + ventSlats * 0.16, ventMask);\nh = mix(h, 0.42, ledHousing * (1.0 - ledMask));\nh = mix(h, 0.58, ledMask);\nh = mix(h, 0.48, rivetSocket * (1.0 - rivetMask));\nh = mix(h, 0.88, rivetMask);\nheight = h;\nfloat r = mix(0.62, clamp(u_roughness + (grunge - 0.5) * 0.16 + (0.5 - brushed) * 0.08, 0.12, 0.95), panelMask);\nr = mix(r, 0.24, edgeWear);\nr = mix(r, 0.32, rivetMask);\nr = mix(r, 0.55, ventMask);\nr = mix(r, 0.14, ledMask);\nroughness = r;\nfloat occ = mix(0.32, 0.78 + panelBevel * 0.22, panelMask);\nocc *= 1.0 - innerGroove * 0.35;\nocc = mix(occ, 0.25 + ventSlats * 0.45, ventMask);\nocc = mix(occ, 0.45, rivetSocket * (1.0 - rivetMask));\nocc = mix(occ, 1.0, ledMask);\nao = occ;\nfloat met = mix(0.82, 0.12, panelMask);\nmet = mix(met, 0.95, edgeWear);\nmet = mix(met, 0.92, rivetMask);\nmet = mix(met, 0.75, ventMask);\nmet = mix(met, 0.0, ledMask);\nmetalness = met;\nemissive = u_glowColor * ledMask * u_glowIntensity;"
+}

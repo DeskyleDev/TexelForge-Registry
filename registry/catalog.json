@@ -1,0 +1,87 @@
+{
+  "schema": "texelforge/registry/v1",
+  "version": "1.0.0",
+  "repo": "DeskyleDev/TexelForge-Registry",
+  "cdnBase": "https://cdn.jsdelivr.net/gh/DeskyleDev/TexelForge-Registry@main/registry",
+  "updatedAt": "2026-11-28T04:03:10.941Z",
+  "count": 5,
+  "materials": [
+    {
+      "id": "industrial-hazard-grate-amber",
+      "name": "Hazard Steel Grate & Amber Core",
+      "description": "Perforated anti-slip steel floor plate with diagonal hazard border frame, recessed under-floor pipes, metallic wear, and warm amber under-grate glow.",
+      "category": "scifi-hardsurface",
+      "tags": [
+        "architectural",
+        "metal"
+      ],
+      "recipePath": "recipes/industrial-hazard-grate-amber.json",
+      "recipeBytes": 4982,
+      "knobCount": 8,
+      "hasEmissive": true,
+      "cdnMaps": null
+    },
+    {
+      "id": "obsidian-copper-plasma-core",
+      "name": "Obsidian Copper Plasma Core",
+      "description": "Heavy chamfered obsidian armor frame with precision brushed copper cooling fins and a central glass-encased blue-cyan plasma energy conduit.",
+      "category": "scifi-hardsurface",
+      "tags": [
+        "architectural",
+        "metal",
+        "stylized"
+      ],
+      "recipePath": "recipes/obsidian-copper-plasma-core.json",
+      "recipeBytes": 5252,
+      "knobCount": 8,
+      "hasEmissive": true,
+      "cdnMaps": null
+    },
+    {
+      "id": "scifi-chamfered-hull-v2",
+      "name": "Sci-Fi Chamfered Hull",
+      "description": "Chamfered composite armor panels with anisotropic brushed metal, recessed louver vents, metallic edge wear, rivets, and glowing LED status strips.",
+      "category": "scifi-hardsurface",
+      "tags": [
+        "architectural",
+        "metal"
+      ],
+      "recipePath": "recipes/scifi-chamfered-hull-v2.json",
+      "recipeBytes": 4306,
+      "knobCount": 8,
+      "hasEmissive": true,
+      "cdnMaps": null
+    },
+    {
+      "id": "silicon-gold-trace-emerald-led",
+      "name": "Silicon Gold Trace & Emerald LED",
+      "description": "Black dielectric glass-coated silicon wafer substrate with 45/90-degree gold circuit traces, matte IC chip modules, gold pads, and emerald-cyan LED nodes.",
+      "category": "scifi-hardsurface",
+      "tags": [
+        "architectural",
+        "metal",
+        "stylized"
+      ],
+      "recipePath": "recipes/silicon-gold-trace-emerald-led.json",
+      "recipeBytes": 5227,
+      "knobCount": 8,
+      "hasEmissive": true,
+      "cdnMaps": null
+    },
+    {
+      "id": "sterile-acoustic-wave-panel",
+      "name": "Sterile Acoustic Wave Panel",
+      "description": "Cleanroom white-mint acoustic panel with anodized brushed aluminum frame, sculpted wave ribs, fine acoustic micro-perforations, and recessed teal LED accent.",
+      "category": "architectural-clean",
+      "tags": [
+        "architectural",
+        "stylized"
+      ],
+      "recipePath": "recipes/sterile-acoustic-wave-panel.json",
+      "recipeBytes": 3897,
+      "knobCount": 8,
+      "hasEmissive": true,
+      "cdnMaps": null
+    }
+  ]
+}

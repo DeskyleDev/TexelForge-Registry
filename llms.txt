@@ -1,0 +1,50 @@
+# TexelForge — Open-Source Procedural PBR Material Registry for AI Agents
+
+> TexelForge is an open-source, agent-native procedural PBR material ecosystem for Web 3D (Three.js / WebGL2).
+> Instead of writing fragile GLSL shaders from scratch or downloading heavy external textures, AI coding agents can search the lightweight online catalog and load ~3 KB deterministic procedural PBR recipes (8 maps: Base Color, Normal, ORM, AO, Roughness, Metallic, Height, Emissive).
+
+## Online Registry (GitHub + jsDelivr CDN, CORS-free)
+- Catalog Index (JSON): https://cdn.jsdelivr.net/gh/DeskyleDev/TexelForge-Registry@main/registry/catalog.json
+- Recipe Pattern: https://cdn.jsdelivr.net/gh/DeskyleDev/TexelForge-Registry@main/registry/recipes/<id>.json
+- GitHub Registry Repository: https://github.com/DeskyleDev/TexelForge-Registry
+
+## How AI Agents Should Use TexelForge
+1. Fetch `catalog.json` and search `materials` by `name`, `description`, `category`, or `tags`.
+2. Fetch the chosen `recipePath` (`recipes/<id>.json`).
+3. Compile & bake locally on GPU via `@texelforge/core` + `@texelforge/three`:
+
+```ts
+import { ProceduralPBRBaker, validateAndCompileRecipe, getDefaultKnobValues } from '@texelforge/core';
+import { createProceduralThreeMaterial } from '@texelforge/three';
+
+const recipe = await fetch('https://cdn.jsdelivr.net/gh/DeskyleDev/TexelForge-Registry@main/registry/recipes/scifi-chamfered-hull-v2.json').then(r => r.json());
+const baker = new ProceduralPBRBaker();
+const compiled = validateAndCompileRecipe(recipe, baker);
+if (!compiled.ok) throw new Error(compiled.errorLog);
+
+const baked = baker.bake(compiled.material, getDefaultKnobValues(compiled.material), 1024);
+const pbr = createProceduralThreeMaterial(baked, { uvRepeat: 2, displacementEnabled: true });
+// Apply `pbr.material` to any Three.js Mesh
+```
+
+## Hybrid Mode
+- **Procedural Mode (Default / Open Source):** ~3 KB JSON recipe baked locally via WebGL2 MRT (16-bit surface height, 8 PBR channels, real-time parametric knobs).
+- **CDN Mode (Optional):** When `cdnMaps` is present on a catalog entry, pre-baked `.webp` / `.ktx2` textures can be loaded directly with zero runtime GPU baking.
+
+## MCP Server (Claude, Gemini, Cursor, Antigravity)
+Run the zero-dependency stdio MCP server:
+```bash
+node packages/mcp/server.mjs
+```
+Available MCP Tools:
+- `search_materials(query, category?, limit?)` — Search online GitHub registry
+- `get_material_recipe(id)` — Fetch full procedural PBR JSON recipe
+- `get_threejs_code(id, resolution?, uvRepeat?, displacementEnabled?)` — Get ready-to-paste Three.js integration snippet
+
+## CLI (shadcn-style Copy-on-Demand)
+```bash
+node packages/cli/texelforge.mjs list
+node packages/cli/texelforge.mjs search scifi
+node packages/cli/texelforge.mjs add scifi-chamfered-hull-v2
+node packages/cli/texelforge.mjs snippet scifi-chamfered-hull-v2
+```

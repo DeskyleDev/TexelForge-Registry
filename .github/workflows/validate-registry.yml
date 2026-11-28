@@ -1,0 +1,31 @@
+name: Validate TexelForge Registry
+
+on:
+  pull_request:
+    paths:
+      - 'registry/**'
+      - 'scripts/**'
+  push:
+    branches:
+      - main
+    paths:
+      - 'registry/**'
+      - 'scripts/**'
+
+jobs:
+  validate-registry:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validate registry recipes (Schema & GPU Safety)
+        run: node scripts/validate-registry.mjs
+
+      - name: Verify catalog.json index builds cleanly
+        run: node scripts/build-registry-index.mjs
